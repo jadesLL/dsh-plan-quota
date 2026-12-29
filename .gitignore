@@ -1,0 +1,25 @@
+# 依赖与安装产物
+node_modules/
+pnpm-lock.yaml
+*.log
+
+# DSH 安装目录里解包出来的参考代码（tools/asar*.mjs 随时可以重新生成）
+ref/
+ref*/
+.asar-out/
+
+# 排查问题时临时写的探针 / 调试脚本（不入库；误 add 过一次，所以在这里兜住）
+tmp-*
+
+# 本地预览截图 / 打包产物 / 发布校验（生成器 tools/detail-quota.mjs；不入库）
+preview/
+
+# 工作区里的本地插件 / 简报 / 计划等运行时产物（不入库）
+.dsh/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "套餐余额",
+    "description": "在输入框下沿查看当前套餐余额与今日 Token 用量，在独立设置页管理凭据和显示偏好。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

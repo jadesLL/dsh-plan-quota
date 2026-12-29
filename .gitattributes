@@ -1,0 +1,9 @@
+# 仓库里全部是跨平台文本（插件源码 + 文档 + 测试），统一用 LF，避免 Windows 检出成 CRLF 后
+# 与 Linux / macOS 上跑的 DSH 出现整文件 diff。
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico  binary

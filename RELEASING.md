@@ -1,0 +1,110 @@
+# 发布手册
+
+这份手册给以后负责把 **dsh-plan-quota** 发到 npm / GitHub 的维护者看。账号登录和 token 永远只留在本机，**不要写进仓库、聊天记录或发布产物**。
+
+## 0. 发布前检查
+
+1. 版本号在 [`plugins/dsh-plan-quota/package.json`](plugins/dsh-plan-quota/package.json)，遵循语义化版本；当前是 `1.2.0`。`engines.dsh` 必须覆盖要支持并实测过的运行版本（当前 `^0.4.0-rc.1`）。
+2. 更新 [`README.md`](README.md)、插件 README、`docs/DETAIL*.md` 与 `locale/*.json` 的 `meta.description/title`；有界面改动时重截两张预览图：
+
+   ```powershell
+   node tools/detail-quota.mjs --shot
+   ```
+
+3. 跑全套测试，确保 `git status` 干净：
+
+   ```powershell
+   node tests/run.mjs
+   git status --short --branch
+   ```
+
+4. 扫描准备公开的内容，确认没有真实网关 / 账号 / 余额 / 本机路径：不要只看当前树，也要确认公开历史里没有它们（见第 2 步的 `public` 分支）。
+5. 确认 npm 包名可用或已有版本可更新；当前包名 `dsh-plan-quota` 在 2026-12-30 查询为 404（未占用）。
+
+## 1. 发布到 npm
+
+在插件目录发布，账号需要有 `dsh-plan-quota` 的发布权限。若机器没有独立 `npm`，可用 DSH 自带的 pnpm 11（在 PowerShell 里把路径换成实际安装目录）：
+
+```powershell
+$node = "$HOME\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
+$pnpm = "$HOME\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.cjs"
+& $node $pnpm login --registry https://registry.npmjs.org/
+```
+
+登录会打开浏览器或给出确认链接；全程由账号本人在本机完成。随后：
+
+```powershell
+Push-Location plugins\dsh-plan-quota
+& $node $pnpm pack --pack-destination ..\..\preview       # 先看 tarball 内容
+& $node $pnpm publish --dry-run --access public --registry https://registry.npmjs.org/
+& $node $pnpm publish --access public --registry https://registry.npmjs.org/
+Pop-Location
+tar -tzf preview\dsh-plan-quota-<version>.tgz
+```
+
+- 发布前核对 tarball 只含 `package.json`、`client.js`、`index.js`、`cordis.patch.yml`、`locale/*.json`、`icon.svg`、`docs/*`、`README.md`、`LICENSE`；测试、工具、本机配置、`ref/`、`preview/` 不能进包。
+- `publishConfig.access=public` 已写在 `package.json`；`--access public` 是显式双保险。
+- 不要把 npm token 写进 shell 历史或仓库；如果 CI 发布，使用仓库 Secrets / npm Trusted Publishing，并在发布前人工核对版本与产物。
+- 发布后用 npm registry 检查版本：
+
+  ```powershell
+  node -e "fetch('https://registry.npmjs.org/dsh-plan-quota/latest').then(r=>r.json()).then(x=>console.log(x.name, x.version, x.dist.tarball))"
+  ```
+
+## 2. 准备并推送公开 GitHub 仓库
+
+公开 GitHub **只放清理过的历史**。本地旧 `main` 可能带着早期其他插件与真实数据，不要直接 `git push origin main` 到公开仓库。
+
+仓库已经有一个本地 `public` 分支：它把当前 `main` 的完整文件树做成一个**没有父提交**的单根提交，直接用这个分支推送：
+
+```powershell
+git switch main
+# 如有新的改动，先把 RELEASING/README/版本号等提交到 main
+# 确认 public 与 main 的文件树一致后，再刷新单根提交（谨慎执行，会移动本地 public 分支）
+$tree = (git rev-parse 'main^{tree}').Trim()
+$commit = ('feat: 首次公开发布 dsh-plan-quota <version>' | git -c user.name='dsh-plan-quota contributors' -c user.email='noreply@example.com' commit-tree $tree).Trim()
+git branch -f public $commit
+
+git bundle create "preview\dsh-plan-quota-<version>-public.bundle" public
+git archive --format=zip --prefix="dsh-plan-quota-<version>/" public -o "preview\dsh-plan-quota-<version>-source.zip"
+```
+
+- GitHub 公开仓库地址：<https://github.com/jadesLL/dsh-plan-quota>。本仓库的 `github` remote 已指向它；在新机器上首次发布时先在 GitHub 建空仓库（不要初始化 README / license）并让本机 Git 登录该账号（HTTPS credential helper 或 SSH key 都行）。
+- 核对远端 URL 后只推 `public`：
+
+  ```powershell
+  git push github public:main
+  ```
+
+- 推送前/后核对：
+
+  ```powershell
+  git log --oneline public          # 应只有 1 条初始提交
+  git ls-tree -r --name-only public # 只应有当前插件、测试、工具与文档
+  ```
+
+- 发布前还要检查公开分支里没有任何真实网关 / 账号 / 余额 / 本机路径。私有标识的检查清单只保存在本机私有备份中，不要把它、真实值或正则写进公开仓库、公开 CI 或这份手册。
+- 私有 Gitea 备份与公开 GitHub 分开：**不要**把 `backup/*`、旧私有历史或带真实数据的提交推到公开仓库。GitHub 上可以发布 Releases，附上 `npm pack` 的 tarball 与校验和文件。
+
+## 3. 发布后验证（安装者视角）
+
+1. 在一个干净的 DSH profile 里从公共 registry 安装（不要用本地 `link:`）：
+
+   ```powershell
+   dsh plugin --profile test-public add dsh-plan-quota@<version>
+   ```
+
+2. 启动该 profile 后检查：
+   - 输入框下沿出现「额度 / 今日」两颗胶囊，缺凭据时显示短状态；
+   - 设置导航出现「套餐余额」，显示偏好与凭据管理可操作；
+   - 插件页概述显示详情图与简介，没有「包元信息错误」。
+3. 也可在测试会话里检查 Slots：`conversation.composer.dock` 中有 `plan-quota`（order 2、active），`settings.section` 中有 `plan-quota`（order 40、active）。
+4. 没有真实窗口控制权时要如实写明未逐像素验收；预览图只能证明真实组件渲染结果，不能证明悬停、动画、窄屏和实际点击手感。
+5. 清理测试 profile：`dsh plugin --profile test-public remove dsh-plan-quota`（如凭据被写入测试 profile，同时清理测试凭据）。
+
+## 4. 发布失败 / 回滚
+
+- 如果 `pnpm publish` 报未登录：重新在第 1 步登录；不要绕过 registry 或使用别人的 token。
+- 如果包名冲突或版本已存在：不要覆盖重发，提升一个补丁版本并重新跑测试、打包、发布。
+- 如果公开后发现真实数据：立刻停止继续推送，移除公开仓库（或联系管理员）、更换暴露的凭据，再按干净历史重建；npm 包不能删除再发同版本，只能发新版本修正内容。
+- npm 发布不可真正“热修”；始终以新版本号向前修复。

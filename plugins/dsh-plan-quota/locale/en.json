@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plan Balance",
+    "description": "See plan balances and today's token usage on the composer dock, and manage credentials and display preferences in a dedicated settings page.",
+    "detail": "docs/DETAIL.md"
+  }
+}
