@@ -53,24 +53,37 @@ tar -tzf preview\dsh-plan-quota-<version>.tgz
 
 ## 2. 准备并推送公开 GitHub 仓库
 
-公开 GitHub **只放清理过的历史**。本地旧 `main` 可能带着早期其他插件与真实数据，不要直接 `git push origin main` 到公开仓库。
+公开 GitHub 仓库已上线：<https://github.com/jadesLL/dsh-plan-quota>，`v1.2.0` 标签指向首次公开提交 `eb8545c`。本地 `main` 可能带着早期其他插件与真实数据，**不要直接 `git push origin main` 或把 `main` 推送到 `github`**。
 
-仓库已经有一个本地 `public` 分支：它把当前 `main` 的完整文件树做成一个**没有父提交**的单根提交，直接用这个分支推送：
+### 已发布仓库的日常更新
+
+本地 `public` 分支跟踪 `github/main`，它只包含清理后的历史。后续改动应落到这个分支并正常追加提交，然后推送：
 
 ```powershell
-git switch main
-# 如有新的改动，先把 RELEASING/README/版本号等提交到 main
-# 确认 public 与 main 的文件树一致后，再刷新单根提交（谨慎执行，会移动本地 public 分支）
+git switch public
+# 修改、node tests/run.mjs、提交
+git push github public:main
+git tag -a v<version> -m "dsh-plan-quota <version>"
+git push github refs/tags/v<version>
+```
+
+如果当前工作基于带私有历史的本地 `main`（该分支不能公开推送），可以只把已核对、已测试的**文件树**拿过来形成一个以 `public` 为父提交的新提交，然后再推 `public:main`；不要把 `main` 合并进 `public`。
+
+### 首次发布 / 必须重建干净公开历史时
+
+只有在新仓库首发或公开历史被污染、需要整体替换时，才从 `main` 的当前树创建**无父提交的单根提交**（会改写公开历史，需谨慎并在确认远端允许后强制推送）：
+
+```powershell
 $tree = (git rev-parse 'main^{tree}').Trim()
 $commit = ('feat: 首次公开发布 dsh-plan-quota <version>' | git -c user.name='dsh-plan-quota contributors' -c user.email='noreply@example.com' commit-tree $tree).Trim()
 git branch -f public $commit
-
+git tag -f v<version> public
 git bundle create "preview\dsh-plan-quota-<version>-public.bundle" public
 git archive --format=zip --prefix="dsh-plan-quota-<version>/" public -o "preview\dsh-plan-quota-<version>-source.zip"
 ```
 
-- GitHub 公开仓库地址：<https://github.com/jadesLL/dsh-plan-quota>。本仓库的 `github` remote 已指向它；在新机器上首次发布时先在 GitHub 建空仓库（不要初始化 README / license）并让本机 Git 登录该账号（HTTPS credential helper 或 SSH key 都行）。
-- 核对远端 URL 后只推 `public`：
+- 本仓库的 `github` remote 已指向公开仓库；在新机器上首次发布时先在 GitHub 建空仓库（不要初始化 README / license）并让本机 Git 登录该账号。
+- 核对远端 URL 后只推 `public`；已公开仓库的日常更新用普通追加快进推送，不要重建单根提交或强推：
 
   ```powershell
   git push github public:main
@@ -79,7 +92,7 @@ git archive --format=zip --prefix="dsh-plan-quota-<version>/" public -o "preview
 - 推送前/后核对：
 
   ```powershell
-  git log --oneline public          # 应只有 1 条初始提交
+  git log --oneline public          # 只应包含公开的清洗后提交，没有旧插件/私有提交
   git ls-tree -r --name-only public # 只应有当前插件、测试、工具与文档
   ```
 

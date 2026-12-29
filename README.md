@@ -2,26 +2,30 @@
 
 DeepSeek Harness（DSH）Web 界面插件 **套餐余额** 的公开仓库：在输入框下沿查看当前套餐额度、各平台余额和今日 Token 用量，在独立的 DSH 设置页管理凭据与显示偏好。
 
-npm 包名：`dsh-plan-quota` · 已验证 DSH `0.4.0-rc.1`。
+公开仓库：<https://github.com/jadesLL/dsh-plan-quota> · npm 包名：`dsh-plan-quota`（发布准备完成，截至 2026-12-30 尚未上传 registry） · 已验证 DSH `0.4.0-rc.1`。
 
 ![套餐余额设置页（虚构示例数据）](plugins/dsh-plan-quota/docs/preview.png)
 
 ## 安装
 
-在 DSH 中使用 npm 包（推荐）：
+### 从 GitHub 源码安装（当前可用）
+
+```powershell
+git clone https://github.com/jadesLL/dsh-plan-quota.git dsh-plan-quota
+dsh plugin --profile desktop add link:C:/path/to/dsh-plan-quota/plugins/dsh-plan-quota
+```
+
+把 `C:/path/to/dsh-plan-quota` 换成你克隆下来的仓库绝对路径。也可以在 DSH 的 **插件 → 添加插件** 里填插件目录 `plugins/dsh-plan-quota` 的绝对路径。如果界面尚未出现，请完全退出并重启 DSH。
+
+### 从 npm 安装（发布后可用）
+
+`dsh-plan-quota` 的 npm 包尚未上传到公共 registry；发布后可直接在 DSH 里装：
 
 ```powershell
 dsh plugin --profile desktop add dsh-plan-quota
 ```
 
-也可以在 DSH 的 **插件 → 添加插件** 里输入包名。安装后如果界面尚未出现，请完全退出并重启 DSH。
-
-从源码安装：
-
-```powershell
-git clone https://github.com/jadesLL/dsh-plan-quota.git dsh-plan-quota
-dsh plugin --profile desktop add link:<绝对路径>/dsh-plan-quota/plugins/dsh-plan-quota
-```
+也可以在 **插件 → 添加插件** 里输入包名 `dsh-plan-quota`。
 
 详细说明、凭据配置、支持的服务、已知限制与高级配置见 [插件文档](plugins/dsh-plan-quota/README.md)。
 
