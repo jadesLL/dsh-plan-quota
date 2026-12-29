@@ -18,7 +18,7 @@
 
 ## 安装
 
-### 从 GitHub 源码安装（当前可用）
+### 从 GitHub 源码安装
 
 ```powershell
 git clone https://github.com/jadesLL/dsh-plan-quota.git dsh-plan-quota
@@ -28,16 +28,6 @@ dsh plugin --profile desktop add link:C:/path/to/dsh-plan-quota/plugins/dsh-plan
 把 `C:/path/to/dsh-plan-quota` 换成你克隆下来的仓库绝对路径；也可以在 DSH 的 **插件（Plugins）→ 添加插件（Add plugin）** 里填目录 `plugins/dsh-plan-quota` 的绝对路径。`desktop` 是 DSH 桌面端的默认 profile 名；其他 profile 换成对应名字即可。
 
 > 在 Windows PowerShell 中不要把带 `&path:` 的 GitHub spec 直接交给 `dsh plugin add`：DSH CLI 的批处理包装可能拆掉参数，导致安装失败（实际踩到）。请先用上面的 `clone` + `link:` 方式。
-
-### 从 npm 安装（待发布）
-
-`dsh-plan-quota` 的 npm 发布包已准备好，但尚未上传公共 registry。发布后可以直接：
-
-```powershell
-dsh plugin --profile desktop add dsh-plan-quota
-```
-
-也可以在 **添加插件** 里输入包名 `dsh-plan-quota`。
 
 安装或更新后，如果界面没有立刻出现，请**完全退出并重启 DSH**（复制清单、Host 路由和浏览器端模块都在启动时装载）。卸载：
 

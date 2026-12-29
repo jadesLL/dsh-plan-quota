@@ -3,7 +3,7 @@
 ## 已验证环境
 
 - DSH `0.4.0-rc.1`（桌面 profile `desktop`），`engines.dsh: ^0.4.0-rc.1`。
-- 插件当前通过 GitHub 源码公开：`git clone` 后以 `link:` 方式安装；npm 发布包已准备但尚未上传 registry。源码方式改 `client.js` 后刷新页面即可，改 `index.js`、`package.json` 或 `cordis.patch.yml` 后必须**完全重启 DSH**。
+- 插件通过 GitHub 源码公开：`git clone` 后以 `link:` 方式安装。源码方式改 `client.js` 后刷新页面即可，改 `index.js`、`package.json` 或 `cordis.patch.yml` 后必须**完全重启 DSH**。
 - 同一份状态在 DSH 0.4 上由 `dsh-plugin-manager` 管理：优先用 **插件** 页面或 `dsh plugin` 命令，不要手改 profile 的 `package.json` / `cordis.patch.yml`。只读检查时 `plugin_manager` 工具的 `list_plugins` / `list_bundles` 也可用（取决于当前会话预设是否暴露该工具）。
 
 ## 源码方式安装
@@ -14,7 +14,7 @@ cd dsh-plan-quota
 dsh plugin --profile desktop add link:<本仓库绝对路径>\plugins\dsh-plan-quota
 ```
 
-也可以打开 DSH → **插件 → 添加插件**，填 `plugins/dsh-plan-quota` 目录的绝对路径（npm 发布后包名 `dsh-plan-quota` 才可用）。
+也可以打开 DSH → **插件 → 添加插件**，填 `plugins/dsh-plan-quota` 目录的绝对路径。
 
 > 直接使用带 `&path:/plugins/dsh-plan-quota` 的 GitHub spec 时，pnpm 11 本身能正确安装子目录；但在 Windows PowerShell 下通过 `dsh.cmd plugin add` 转发时参数被批处理拆掉（实测报 pnpm 无效依赖名）。目前稳定做法是上面的 `git clone` + `link:`。
 
